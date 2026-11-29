@@ -3,17 +3,17 @@ import ForgeReconciler, {
   Box, DynamicTable, EmptyState, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { LABEL, APPEARANCE, dueLine } from './labels.js';
+import { LABEL, APPEARANCE, dueNow, dueWhen } from './labels.js';
 
 const page = xcss({ paddingBlock: 'space.300', paddingInline: 'space.400', maxWidth: '1200px' });
 
 const head = {
   cells: [
     { key: 'status', content: 'Status', width: 12 },
-    { key: 'quote', content: 'What was said', width: 40 },
+    { key: 'quote', content: 'What was said', width: 42 },
     { key: 'ticket', content: 'Ticket', width: 10 },
     { key: 'owner', content: 'Promised by', width: 14 },
-    { key: 'due', content: 'Deadline', width: 24 },
+    { key: 'due', content: 'Deadline', width: 22 },
   ],
 };
 
@@ -33,7 +33,15 @@ function rows(list) {
       },
       { key: 'ticket', content: <Link href={`/browse/${p.issueKey}`}>{p.issueKey}</Link> },
       { key: 'owner', content: <Text>{p.owner}</Text> },
-      { key: 'due', content: <Text color={p.status === 'overdue' ? 'color.text.danger' : 'color.text'}>{dueLine(p)}</Text> },
+      {
+        key: 'due',
+        content: (
+          <Stack space="space.050">
+            <Text weight="semibold" color={p.status === 'overdue' ? 'color.text.danger' : 'color.text'}>{dueNow(p)}</Text>
+            {dueWhen(p) ? <Text size="small" color="color.text.subtle">{dueWhen(p)}</Text> : null}
+          </Stack>
+        ),
+      },
     ],
   }));
 }

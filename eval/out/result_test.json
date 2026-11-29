@@ -1,0 +1,101 @@
+{
+  "split": "test",
+  "model": "gpt-4.1-mini",
+  "at": "2026-11-29T15:12:46.779Z",
+  "baseline": {
+    "items": 100,
+    "itemLevel": {
+      "tp": 39,
+      "fp": 3,
+      "fn": 6,
+      "tn": 52,
+      "accuracy": 91,
+      "precision": 92.9,
+      "recall": 86.7
+    },
+    "promiseLevel": {
+      "gold": 57,
+      "predicted": 42,
+      "matched": 39,
+      "precision": 92.9,
+      "recall": 68.4
+    },
+    "dueDate": {
+      "correctAmongMatched": 25,
+      "matched": 39,
+      "accuracy": 64.1,
+      "correctOfAllGold": 43.9
+    },
+    "missIds": [
+      "t007",
+      "t008",
+      "t010",
+      "t016",
+      "t018",
+      "t020",
+      "t022",
+      "t023",
+      "t026",
+      "t033",
+      "t034",
+      "t036",
+      "t037",
+      "t043",
+      "t044",
+      "t046",
+      "t047",
+      "t052",
+      "t055",
+      "t056",
+      "t057",
+      "t058",
+      "t059",
+      "t060",
+      "t061",
+      "t062",
+      "t063",
+      "t070",
+      "t088"
+    ]
+  },
+  "kept": {
+    "items": 100,
+    "itemLevel": {
+      "tp": 45,
+      "fp": 2,
+      "fn": 0,
+      "tn": 53,
+      "accuracy": 98,
+      "precision": 95.7,
+      "recall": 100
+    },
+    "promiseLevel": {
+      "gold": 57,
+      "predicted": 61,
+      "matched": 56,
+      "precision": 91.8,
+      "recall": 98.2
+    },
+    "dueDate": {
+      "correctAmongMatched": 53,
+      "matched": 56,
+      "accuracy": 94.6,
+      "correctOfAllGold": 93
+    },
+    "missIds": [
+      "t013",
+      "t023",
+      "t034",
+      "t036",
+      "t047",
+      "t050",
+      "t051",
+      "t054",
+      "t090"
+    ]
+  },
+  "tokens": {
+    "input": 72408,
+    "output": 2966
+  }
+}

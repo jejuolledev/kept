@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept layout preview</title>
+<style>
+  /* Approximates Atlassian Design System light tokens, the ones UI Kit uses in Jira. */
+  :root {
+    --text: #172B4D; --subtle: #44546F; --border: #091E4224; --bold-border: #758195;
+    --danger: #AE2E24; --success: #216E4E; --link: #0C66E4; --surface: #FFFFFF; --sunken: #F7F8F9;
+    --loz-removed-bg: #FFECEB; --loz-removed: #AE2E24; --loz-removed-bold-bg: #C9372C;
+    --loz-moved-bg: #FFF7D6; --loz-moved: #7F5F01;
+    --loz-inprogress-bg: #E9F2FF; --loz-inprogress: #0055CC;
+    --loz-new-bg: #F3F0FF; --loz-new: #5E4DB2;
+    --loz-success-bg: #DCFFF1; --loz-success: #216E4E;
+    --btn-primary: #0C66E4;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sunken); color: var(--text); font: 14px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .note { max-width: 1180px; margin: 16px auto 0; padding: 0 16px; color: var(--subtle); font-size: 12px; }
+  .wrap { max-width: 1180px; margin: 12px auto 40px; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+  @media (width < 900px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+  .card > h2 { font-size: 14px; line-height: 20px; margin: 0 0 4px; color: var(--subtle); font-weight: 600; }
+  h1 { font-size: 24px; line-height: 28px; margin: 4px 0 8px; font-weight: 600; }
+  .lead { color: var(--subtle); margin: 0 0 16px; }
+  .summary { font-weight: 600; margin: 8px 0 4px; }
+  .row { padding: 12px 0; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .loz { font-size: 11px; line-height: 16px; font-weight: 700; padding: 0 4px; border-radius: 3px; text-transform: uppercase; white-space: nowrap; }
+  .loz.removed { background: var(--loz-removed-bold-bg); color: #fff; }
+  .loz.moved { background: var(--loz-moved-bg); color: var(--loz-moved); }
+  .loz.inprogress { background: var(--loz-inprogress-bg); color: var(--loz-inprogress); }
+  .loz.new { background: var(--loz-new-bg); color: var(--loz-new); }
+  .loz.success { background: var(--loz-success-bg); color: var(--loz-success); }
+  .due { font-size: 13px; font-weight: 600; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  .when { font-size: 12px; color: var(--subtle); display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+  button.default { background: #091E420F; color: var(--text); }
+  .due.late { color: var(--danger); }
+  blockquote { margin: 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--bold-border); }
+  blockquote.late { border-color: var(--danger); }
+  .meta { font-size: 12px; color: var(--subtle); }
+  .kept { font-size: 12px; color: var(--success); }
+  .btns { display: flex; gap: 4px; }
+  button { font: inherit; font-size: 13px; line-height: 24px; padding: 0 8px; border-radius: 3px; border: 0; cursor: pointer; background: transparent; color: var(--subtle); }
+  button.primary { background: var(--btn-primary); color: #fff; }
+  button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .tabs { display: flex; gap: 16px; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .tab { padding: 4px 2px 8px; color: var(--subtle); font-weight: 500; }
+  .tab[aria-selected="true"] { color: var(--link); box-shadow: inset 0 -2px 0 var(--link); }
+  .table-wrapper { overflow: auto; container-type: inline-size; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  caption { text-align: start; padding-bottom: 8px; }
+  th { text-align: start; font-size: 12px; color: var(--subtle); font-weight: 600; padding: 4px 8px; border-bottom: 2px solid var(--border); }
+  td { padding: 10px 8px; vertical-align: top; border-bottom: 1px solid var(--border); }
+  td .what { display: block; font-size: 12px; color: var(--subtle); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<p class="note">Layout preview built from the UI Kit code with sample data. Inside Jira the same components render with Atlassian's own styles.</p>
+<main class="wrap">
+  <section class="card" aria-labelledby="panel-title">
+    <h2 id="panel-title">Promises on SUP-41</h2>
+    <p class="summary">3 open promises, 1 late, 1 due within 2 hours</p>
+
+    <div class="row">
+      <div class="top"><span class="loz removed">Late</span><span class="due late">3h 10m late</span></div>
+      <blockquote class="late">“I'll send you the corrected invoice by Thursday”</blockquote>
+      <div class="meta">due 2026-12-03, Europe/Berlin. Lena Vogt to the customer: Send the corrected invoice</div>
+      <div class="btns"><button class="primary">Mark kept</button><button>Not a promise</button></div>
+    </div>
+
+    <div class="row">
+      <div class="top"><span class="loz moved">Due soon</span><span class="due">1h 20m left</span></div>
+      <blockquote>“we'll confirm the credit note number tomorrow”</blockquote>
+      <div class="meta">due 2026-12-04, Europe/Berlin. Lena Vogt to the customer: Confirm the credit note number</div>
+      <div class="btns"><button class="primary">Mark kept</button><button>Not a promise</button></div>
+    </div>
+
+    <div class="row">
+      <div class="top"><span class="loz new">Waiting</span><span class="due">waits for: finance approves the refund</span></div>
+      <blockquote>“Once finance approves it I'll process the refund”</blockquote>
+      <div class="meta">Lena Vogt in an internal note: Process the refund</div>
+      <div class="btns"><button class="default">Mark kept</button><button>Not a promise</button></div>
+    </div>
+
+    <div class="row">
+      <div class="top"><span class="loz success">Kept</span><span class="due">Kept</span></div>
+      <blockquote>“I'll check with billing this afternoon”</blockquote>
+      <div class="meta">Lena Vogt to the customer: Check with billing</div>
+      <div class="kept">Kept: “billing confirmed the duplicate charge”</div>
+      <div class="btns"><button>Reopen</button></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="board-title">
+    <h1 id="board-title">Promise board</h1>
+    <p class="lead">Every promise your support team made in a ticket comment that is not kept yet, the most urgent first.</p>
+    <div class="tabs" role="tablist"><span class="tab" role="tab" aria-selected="false">Mine</span><span class="tab" role="tab" aria-selected="true">Whole team</span></div>
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="board-cap">
+      <table>
+        <caption id="board-cap">2 of 5 open promises are late. They are at the top.</caption>
+        <thead><tr><th scope="col">Status</th><th scope="col">What was said</th><th scope="col">Ticket</th><th scope="col">Promised by</th><th scope="col">Deadline</th></tr></thead>
+        <tbody>
+          <tr><td><span class="loz removed">Late</span></td><td>“I'll send you the corrected invoice by Thursday”<span class="what">Send the corrected invoice</span></td><td><a href="#" style="white-space:nowrap">SUP-41</a></td><td>Lena Vogt</td><td class="due late" style="text-align:start">3h 10m late<span class="when">due 2026-12-03, Europe/Berlin</span></td></tr>
+          <tr><td><span class="loz removed">Late</span></td><td>“I'll call you back first thing Monday”<span class="what">Call the customer back</span></td><td><a href="#" style="white-space:nowrap">SUP-37</a></td><td>Arjun Mehta</td><td class="due late" style="text-align:start">2 days late<span class="when">due 2026-11-30 09:00, Asia/Kolkata</span></td></tr>
+          <tr><td><span class="loz moved">Due soon</span></td><td>“we'll confirm the credit note number tomorrow”<span class="what">Confirm the credit note number</span></td><td><a href="#" style="white-space:nowrap">SUP-41</a></td><td>Lena Vogt</td><td class="due" style="text-align:start">1h 20m left<span class="when">due 2026-12-04, Europe/Berlin</span></td></tr>
+          <tr><td><span class="loz inprogress">Open</span></td><td>“I'll get the signed DPA back to you by end of week”<span class="what">Return the signed DPA</span></td><td><a href="#" style="white-space:nowrap">LEG-8</a></td><td>Maria Santos</td><td class="due" style="text-align:start">2 days left<span class="when">due 2026-12-05, America/New_York</span></td></tr>
+          <tr><td><span class="loz new">Waiting</span></td><td>“Once finance approves it I'll process the refund”<span class="what">Process the refund</span></td><td><a href="#" style="white-space:nowrap">SUP-41</a></td><td>Lena Vogt</td><td class="due" style="text-align:start">waits for: finance approves the refund<span class="when"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

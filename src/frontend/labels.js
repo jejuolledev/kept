@@ -18,12 +18,16 @@ export const APPEARANCE = {
   dismissed: 'default',
 };
 
-export function dueLine(p) {
-  if (p.status === 'kept') return 'kept';
-  if (p.status === 'dismissed') return 'not tracked';
-  if (!p.dueDate) return p.timeLeft;
-  const when = `${p.dueDate}${p.dueTime ? ` ${p.dueTime}` : ''}`;
-  return `${p.timeLeft}, due ${when} (${p.tz})`;
+// Deadline in two parts: what matters now (time left), then the exact local date.
+export function dueWhen(p) {
+  if (!p.dueDate || p.status === 'kept' || p.status === 'dismissed') return null;
+  return `due ${p.dueDate}${p.dueTime ? ` ${p.dueTime}` : ''}, ${p.tz}`;
+}
+
+export function dueNow(p) {
+  if (p.status === 'kept') return 'Kept';
+  if (p.status === 'dismissed') return 'Not tracked';
+  return p.timeLeft;
 }
 
 export function summaryLine(list) {

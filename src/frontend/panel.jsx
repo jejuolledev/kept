@@ -3,7 +3,7 @@ import ForgeReconciler, {
   Box, Button, ButtonGroup, EmptyState, Inline, Lozenge, SectionMessage, Spinner, Stack, Text, Strong, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { LABEL, APPEARANCE, dueLine, summaryLine } from './labels.js';
+import { LABEL, APPEARANCE, dueNow, dueWhen, summaryLine } from './labels.js';
 
 const quoteStyle = xcss({
   borderLeftWidth: 'border.width.outline',
@@ -33,13 +33,13 @@ function PromiseRow({ p, busy, onSet }) {
       <Stack space="space.100">
         <Inline spread="space-between" alignBlock="center">
           <Lozenge appearance={APPEARANCE[p.status]} isBold={p.status === 'overdue'}>{LABEL[p.status]}</Lozenge>
-          <Text size="small" color={p.status === 'overdue' ? 'color.text.danger' : 'color.text.subtle'}>{dueLine(p)}</Text>
+          <Text size="small" weight="semibold" color={p.status === 'overdue' ? 'color.text.danger' : 'color.text'}>{dueNow(p)}</Text>
         </Inline>
         <Box xcss={p.status === 'overdue' ? lateQuote : quoteStyle}>
           <Text>“{p.quote}”</Text>
         </Box>
         <Text size="small" color="color.text.subtle">
-          {p.owner}{p.visibility === 'internal' ? ' in an internal note' : ' to the customer'}: {p.what}
+          {dueWhen(p) ? `${dueWhen(p)}. ` : ''}{p.owner}{p.visibility === 'internal' ? ' in an internal note' : ' to the customer'}: {p.what}
         </Text>
         {p.keptEvidence ? <Text size="small" color="color.text.success">Kept: “{p.keptEvidence}”</Text> : null}
         <ButtonGroup>
@@ -47,7 +47,7 @@ function PromiseRow({ p, busy, onSet }) {
             <Button spacing="compact" appearance="subtle" isDisabled={busy} onClick={() => onSet(p, 'open')}>Reopen</Button>
           ) : (
             <>
-              <Button spacing="compact" appearance="primary" isDisabled={busy} onClick={() => onSet(p, 'kept')}>Mark kept</Button>
+              <Button spacing="compact" appearance={p.status === 'overdue' || p.status === 'due-soon' ? 'primary' : 'default'} isDisabled={busy} onClick={() => onSet(p, 'kept')}>Mark kept</Button>
               <Button spacing="compact" appearance="subtle" isDisabled={busy} onClick={() => onSet(p, 'dismissed')}>Not a promise</Button>
             </>
           )}

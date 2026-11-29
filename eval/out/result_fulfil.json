@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1-mini",
+  "items": 40,
+  "exactItems": 38,
+  "exactPct": 95,
+  "tp": 28,
+  "fp": 0,
+  "fn": 2,
+  "precision": 100,
+  "recall": 93.3,
+  "tokens": {
+    "input": 8502,
+    "output": 769
+  },
+  "misses": [
+    "f12",
+    "f38"
+  ]
+}
