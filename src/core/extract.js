@@ -110,6 +110,9 @@ export function validatePromises(parsed, { text, createdIso, tz }) {
     if (dueAt !== null && dueAt <= created) {
       dueTime = null;
       dueAt = Math.max(zonedToUtc(dueDate, '23:59', tz).getTime(), created + 2 * 3600000);
+      const shifted = localParts(new Date(dueAt), tz);
+      dueDate = shifted.date;
+      dueTime = shifted.date === today ? null : shifted.time;
     }
     dueAt = dueAt === null ? null : new Date(dueAt).toISOString();
     promises.push({

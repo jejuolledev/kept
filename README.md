@@ -13,7 +13,7 @@ For support agents and support leads on Jira Service Management. SLAs measure wh
 |---|---|
 | An agent posts a comment or internal note | Reads it with Forge LLM, finds each promise, quotes the exact words, and sets a due date from the agent's Jira time zone ("by Thursday" for an agent in Berlin is Thursday 17:00 Berlin time). Customer comments are skipped without calling the model. |
 | The same agent comments again | Checks whether the new comment delivers any open promise ("Attached is the corrected invoice") and marks it **Kept** with the evidence quote. |
-| 2 hours before a deadline, and once after it | Posts one internal note that @mentions the agent (Jira Service Management projects only, since only JSM has internal notes). At most one of each per promise, and no late note more than a day after the deadline. |
+| Within 2 hours of a deadline (hourly check), and once after it | Posts one internal note that @mentions the agent (Jira Service Management projects only, since only JSM has internal notes). At most one of each per promise, and no late note more than a day after the deadline. |
 | Anyone opens the ticket | The **Promises** issue panel lists every promise, its status, time left, and **Mark kept** / **Not a promise** buttons. |
 | A support lead opens **Apps > Promise board** | All open promises across the team, late ones first, filtered to tickets the viewer is allowed to see. |
 | Someone asks Rovo | The **Promise Keeper** agent answers "What did I promise that is due today?" or "What is late across the team?" using four actions, which are also exposed to outside AI clients through `rovo:mcp`. |
@@ -22,7 +22,7 @@ For support agents and support leads on Jira Service Management. SLAs measure wh
 
 We wrote 130 support comments by hand with the expected promises and due dates (30 for tuning, 100 held out) plus 40 "did this comment deliver the promise?" cases. The prompt was frozen in commit `4caa915` before the held-out set was run once.
 
-Forge LLM can only be called from inside a deployed app, so these numbers come from sending **the same messages** to a stand-in model (`gpt-4.1-mini`, temperature 0) and running **the same validation code**. They will be re-measured with Forge LLM (Claude) after deployment.
+Forge LLM can only be called from inside a deployed app, so these numbers come from sending **the same messages** to a stand-in model (`gpt-4.1-mini`, temperature 0, JSON response mode, which Forge LLM does not have; the app parses loose JSON instead) and running **the same validation code**. They will be re-measured with Forge LLM (Claude) after deployment.
 
 | Held-out set | Kept (stand-in model) | Rules only (regex baseline) |
 |---|---|---|
@@ -32,7 +32,7 @@ Forge LLM can only be called from inside a deployed app, so these numbers come f
 | Due date exactly right, of 57 promises | **53** | 25 |
 | "Did this comment deliver it?" cases fully right, of 40 | **38** (no false "kept") | not attempted |
 
-Where it still goes wrong (all listed in `eval/out/`): "early next week" said on a Friday evening was dated a week too late; "I'll check with the movers today and write you tomorrow" was read as one promise instead of two; "tell me and I'll regenerate it" (an offer, not a promise) was counted. Some of the 5 extra promises are disagreements about whether "re-run the job and close this" is one promise or two.
+Where it still goes wrong (item ids in `eval/out/result_test.json`): "I check with the movers today and I write you tomorrow" was read as one promise instead of two; "tell me and I'll regenerate it" (an offer, not a promise) was counted; "a corrected invoice will follow once finance signs off" got Monday's date instead of none. Some of the 5 extra promises are disagreements about whether "re-run the job and close this" is one promise or two. Two runs at temperature 0 (at the frozen commit and at the final commit) gave the same totals; one item, "early next week" said on a Friday, was wrong in the first run and right in the second.
 
 Run it yourself (Node 22 or later):
 
@@ -59,7 +59,7 @@ A rules baseline that looks for "I'll / we will" and a few date words is in `eva
 
 1. Open the installation link from the Devpost submission and install Kept on your Jira site (Jira or Jira Service Management, with Rovo enabled for the agent).
 2. Approve the scopes: read and write Jira work (read comments, add the reminder note), read users (time zone), app storage, and Forge LLM.
-3. On any ticket, add a comment as an agent, for example: `Thanks Dana, I'll send the corrected invoice by Thursday and confirm the credit note number tomorrow.` Open the **Promises** panel on that ticket (issue view, apps button) and reload it after a moment: it shows two promises with deadlines. The trigger runs after Jira saves the comment.
+3. On any ticket, add a comment as yourself (any licensed user counts as an agent, even the reporter; only portal customers are skipped), for example: `Thanks Dana, I'll send the corrected invoice by Thursday and confirm the credit note number tomorrow.` Open the **Promises** panel on that ticket (issue view, apps button) and reload it after a moment: it shows two promises with deadlines. The trigger runs after Jira saves the comment.
 4. Add a second comment: `Attached is the corrected invoice.` The first promise turns **Kept**.
 5. Open **Apps > Promise board**, or ask Rovo Chat "@Promise Keeper what is late across the team?"
 6. Tickets with older comments: click **Read existing comments** in the panel. Kept reads them in the background (a Forge queue) and lists what it finds; promises whose deadline already passed are shown without sending reminders.
@@ -100,7 +100,7 @@ rovo:agent "Promise Keeper" ─► 4 actions ─► same actions as rovo:mcp too
 
 **Runs on Atlassian:** no `external` fetch permissions, no remotes. Storage is Forge KVS and the model is Forge LLM.
 
-**Permissions:** the panel, board and Rovo actions only return promises on tickets the current user can open (checked with Jira's bulk issue fetch as that user). Changing a promise needs the same access. Comments restricted to a role or group are never read, so their text cannot appear anywhere in Kept.
+**Permissions:** the panel, board and Rovo actions only return promises on tickets the current user can open (checked with Jira's bulk issue fetch as that user). Changing a promise needs the same access. Comments restricted to a role or group are never read, so their text cannot appear anywhere in Kept. Promises from JSM internal notes are shown to anyone who can open the ticket. If a user's time zone is hidden by their profile settings, Kept uses UTC for that user and logs it.
 
 ## Status and limits
 

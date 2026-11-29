@@ -47,11 +47,10 @@ export function timeLeftLabel(p, now = new Date()) {
   return ms < 0 ? `${span} late` : `${span} left`;
 }
 
-export function reminderText(type, p, authorName) {
-  const who = authorName || 'You';
+export function reminderText(type, p) {
   const due = p.dueDate ? ` (due ${p.dueDate}${p.dueTime ? ` ${p.dueTime}` : ''} your time)` : '';
   if (type === 'heads-up') {
-    return `Kept: ${who} promised "${p.quote}"${due}. This is due within 2 hours. Reply on the ticket or mark it kept in the Promises panel.`;
+    return `you promised "${p.quote}"${due}. It is due within 2 hours. Reply on the ticket, or mark it kept in the Promises panel. (Kept)`;
   }
-  return `Kept: the promise "${p.quote}"${due} is now late. Tell the customer where things stand, or mark it kept in the Promises panel.`;
+  return `the promise "${p.quote}"${due} is now late. Tell the customer where things stand, or mark it kept in the Promises panel. (Kept)`;
 }

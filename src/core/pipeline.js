@@ -15,9 +15,9 @@ export function fixOffset(ts) {
 export function roleOf(comment, issue) {
   const author = comment?.author || {};
   if (author.accountType === 'app') return 'app';
+  // Portal-only JSM customers have accountType "customer". Licensed users are
+  // treated as agents even when they reported the issue themselves.
   if (author.accountType === 'customer') return 'customer';
-  const reporterId = issue?.fields?.reporter?.accountId;
-  if (reporterId && author.accountId === reporterId && comment?.jsdPublic !== false) return 'customer';
   return 'agent';
 }
 
@@ -55,6 +55,7 @@ export async function processComment({ issueKey, commentId }, deps, options = {}
   let tz = 'UTC';
   const user = await c.user(author.accountId);
   if (isValidTimeZone(user?.timeZone)) tz = user.timeZone;
+  else console.warn(`Kept: no time zone visible for ${author.accountId}; using UTC`);
   const createdIso = new Date(fixOffset(comment.created)).toISOString();
   const visibility = comment.jsdPublic === false ? 'internal' : 'public';
   // jsdPublic only exists on Jira Service Management comments; reminders are
@@ -129,7 +130,7 @@ export async function sweep(deps) {
       // eslint-disable-next-line no-await-in-loop
       await jira.addInternalNote(p.issueKey, [[
         { type: 'mention', attrs: { id: p.authorId } },
-        { type: 'text', text: ` ${reminderText(a.type, p, '')}` },
+        { type: 'text', text: `, ${reminderText(a.type, p)}` },
       ]]);
       sent += 1;
     } catch { /* try again next hour */ continue; }

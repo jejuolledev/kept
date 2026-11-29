@@ -119,7 +119,8 @@ test('roleOf tells agents from customers', () => {
   const issue = { fields: { reporter: { accountId: 'cust' } } };
   assert.equal(roleOf({ author: { accountId: 'a1', accountType: 'atlassian' } }, issue), 'agent');
   assert.equal(roleOf({ author: { accountId: 'x', accountType: 'customer' } }, issue), 'customer');
-  assert.equal(roleOf({ author: { accountId: 'cust', accountType: 'atlassian' }, jsdPublic: true }, issue), 'customer');
+  // A licensed user who reported the issue is still an agent (single-user test sites).
+  assert.equal(roleOf({ author: { accountId: 'cust', accountType: 'atlassian' }, jsdPublic: true }, issue), 'agent');
   assert.equal(roleOf({ author: { accountId: 'bot', accountType: 'app' } }, issue), 'app');
   assert.equal(fixOffset('2026-03-12T16:40:00.000+0000'), '2026-03-12T16:40:00.000+00:00');
 });
@@ -133,6 +134,9 @@ test('a deadline earlier than the comment moves to the end of that day, never st
   // 23:30 local: end of day is too close, so 2 hours from now.
   const late = validatePromises({ promises: [{ quote: "I'll send it today", what: 'Send it', due_date: '2026-03-10' }] }, { text, createdIso: '2026-03-10T14:30:00.000Z', tz: 'Asia/Seoul' });
   assert.equal(late.promises[0].dueAt, '2026-03-10T16:30:00.000Z');
+  // The shown date follows the moved deadline (01:30 the next day in Seoul).
+  assert.equal(late.promises[0].dueDate, '2026-03-11');
+  assert.equal(late.promises[0].dueTime, '01:30');
 });
 
 test('late notes are skipped more than a day after the deadline', () => {

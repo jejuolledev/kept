@@ -75,19 +75,29 @@ function App() {
   const onSet = async (p, state) => {
     setBusy(true);
     setError(null);
-    const r = await invoke('setState', { issueKey: p.issueKey, id: p.id, state });
-    if (!r?.ok) setError(r?.error || 'That change was not saved.');
-    await load();
-    setBusy(false);
+    try {
+      const r = await invoke('setState', { issueKey: p.issueKey, id: p.id, state });
+      if (!r?.ok) setError(r?.error || 'That change was not saved.');
+      await load();
+    } catch (e) {
+      setError('That change was not saved. Reload the page and try again.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const rescan = async () => {
     setBusy(true);
     setNote(null);
-    const r = await invoke('rescanIssue');
-    setNote(r?.ok ? 'Kept is reading the existing comments in the background. Reload this panel in a minute to see what it found.' : 'Kept could not start reading the comments on this ticket.');
-    await load();
-    setBusy(false);
+    try {
+      const r = await invoke('rescanIssue');
+      setNote(r?.ok ? 'Kept is reading the existing comments in the background. Reload this panel in a minute to see what it found.' : 'Kept could not start reading the comments on this ticket.');
+      await load();
+    } catch (e) {
+      setNote('Kept could not start reading the comments on this ticket.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (!data && !error) return <Spinner label="Loading promises" />;
