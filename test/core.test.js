@@ -59,7 +59,7 @@ test('validatePromises rejects invented quotes, past and far dates, duplicates',
     { quote: "I'll send the revised quote by Friday", what: 'Send quote', due_date: '2026-03-01' },
     { quote: "I'll send the revised quote by Friday", what: 'Send quote', due_date: '2027-03-13' },
     { quote: "I’ll send the revised quote by Friday", what: 'Send quote', due_date: '2026-03-13', due_time: '25:00' },
-    { quote: "I'll send the revised quote by Friday", what: 'Send quote again', due_date: '2026-03-13' },
+    { quote: "I'll send the revised quote by Friday", what: 'Send quote', due_date: '2026-03-13' },
   ] };
   const { promises, rejected } = validatePromises(parsed, ctx);
   assert.equal(rejected.length, 3);

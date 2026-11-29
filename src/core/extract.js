@@ -11,11 +11,12 @@ export const EXTRACT_SYSTEM = `You find PROMISES in a support ticket comment.
 A promise is a commitment by the comment's author (or "we", their team) to do a specific future action on this ticket.
 Count it even if it is casual ("I'll ping you tmrw"), in an internal note to teammates, or conditional on an outside event
 ("once the vendor replies I'll update you", "after tomorrow's deploy I'll re-test").
-Do NOT count: past or present actions ("I sent it", "I'm escalating this now"), general policy, SLA or auto-reply text,
+Do NOT count: past or present actions and status updates ("I sent it", "I'm escalating this now", "it is on its way, should arrive Wednesday"), general policy, SLA or auto-reply text,
 fixed schedules stated as fact, requests to the other person ("please send logs"), offers that wait for the customer's choice
 ("let me know if...", "if you'd like, I can..."), declined or hedged items ("we can't promise a date", "not sure I'll get to it"),
 promises made by third parties (a vendor, DocuSign), and text inside [code] blocks.
-One promise per distinct action; two actions with the same deadline are two promises.
+One promise per distinct action: "I'll open the RMA and send you the label by Friday" is TWO promises (open the RMA; send the label),
+both due Friday, and both may use the same quote.
 For each promise give:
 - quote: the exact words from the comment that make the promise (copy them character for character, 3 to 25 words)
 - what: the promised action in under 12 words, starting with a verb
@@ -27,7 +28,8 @@ Date rules (author's local calendar): "today/EOD/tonight/this afternoon/later to
 "by/on <weekday>" = the next such day in the calendar (today if today is that day). "next <weekday>" = that day in next week (weeks start Monday).
 "end of week" = Friday of this week; "end of next week" = Friday of next week. "next week"/"early next week" = Monday of next week.
 "next business day" skips Saturday and Sunday. "end of month" = last day of this month. Explicit dates as written (next occurrence).
-"shortly/soon/asap/in due course" with nothing else = null. Words like "right after that" take the date of the action they follow.
+"shortly", "soon", "asap", "in due course" with no day = null (do not use today).
+An event with a day sets the date: "after tomorrow's deploy" = tomorrow, not the day after. Words like "right after that" take the date of the action they follow.
 Reply with JSON only: {"promises":[...]} and {"promises":[]} when there is none.`;
 
 export function buildExtractMessages({ text, createdIso, tz, authorRole, visibility }) {
@@ -98,7 +100,7 @@ export function validatePromises(parsed, { text, createdIso, tz }) {
       if (d < 0 || d > MAX_DAYS_AHEAD) { rejected.push({ p, why: `due date ${dueDate} outside 0..${MAX_DAYS_AHEAD} days` }); continue; }
     }
     if (dueTime !== null && !isHhMm(dueTime)) dueTime = null;
-    const key = norm(quote);
+    const key = `${norm(quote)}|${norm(what)}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const dueAt = dueDate ? zonedToUtc(dueDate, dueTime || DEFAULT_DUE_TIME, tz).toISOString() : null;

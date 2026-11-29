@@ -1,0 +1,74 @@
+{
+  "split": "dev",
+  "model": "gpt-4.1-mini",
+  "at": "2026-11-29T15:11:00.541Z",
+  "baseline": {
+    "items": 30,
+    "itemLevel": {
+      "tp": 15,
+      "fp": 1,
+      "fn": 2,
+      "tn": 12,
+      "accuracy": 90,
+      "precision": 93.8,
+      "recall": 88.2
+    },
+    "promiseLevel": {
+      "gold": 22,
+      "predicted": 16,
+      "matched": 15,
+      "precision": 93.8,
+      "recall": 68.2
+    },
+    "dueDate": {
+      "correctAmongMatched": 11,
+      "matched": 15,
+      "accuracy": 73.3,
+      "correctOfAllGold": 50
+    },
+    "missIds": [
+      "t002",
+      "t004",
+      "t006",
+      "t013",
+      "t019",
+      "t021",
+      "t022",
+      "t024",
+      "t028",
+      "t030"
+    ]
+  },
+  "kept": {
+    "items": 30,
+    "itemLevel": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "accuracy": 100,
+      "precision": 100,
+      "recall": 100
+    },
+    "promiseLevel": {
+      "gold": 22,
+      "predicted": 22,
+      "matched": 22,
+      "precision": 100,
+      "recall": 100
+    },
+    "dueDate": {
+      "correctAmongMatched": 21,
+      "matched": 22,
+      "accuracy": 95.5,
+      "correctOfAllGold": 95.5
+    },
+    "missIds": [
+      "t024"
+    ]
+  },
+  "tokens": {
+    "input": 22032,
+    "output": 1103
+  }
+}
