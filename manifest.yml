@@ -1,0 +1,155 @@
+modules:
+  trigger:
+    - key: kept-on-comment
+      function: on-comment
+      events:
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: kept-hourly-sweep
+      function: sweep
+      interval: hour
+  jira:issuePanel:
+    - key: kept-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Promises
+      icon: resource:icons;kept.svg
+  jira:globalPage:
+    - key: kept-board
+      resource: board
+      resolver:
+        function: resolver
+      render: native
+      title: Promise board
+      icon: resource:icons;kept.svg
+  rovo:agent:
+    - key: promise-keeper
+      name: Promise Keeper
+      description: Knows every promise your support agents made in ticket comments, what is due, and what is late.
+      icon: resource:icons;kept.svg
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - What did I promise customers that is due today?
+        - Which team promises are late right now?
+        - What was promised on this ticket?
+        - Mark the promise on this ticket as kept
+      actions:
+        - list-open-promises
+        - get-issue-promises
+        - mark-promise-kept
+        - scan-issue-comments
+  action:
+    - key: list-open-promises
+      name: List open promises
+      function: action-list-open
+      actionVerb: GET
+      description: |
+        Lists promises made in Jira comments that are not kept yet, most urgent first. Use scope "mine" for the
+        current user's own promises and "team" for everyone's. Optionally limit to promises due within N hours.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: false
+          description: '"mine" (default) or "team"'
+        withinHours:
+          title: Due within hours
+          type: integer
+          required: false
+          description: Only promises due within this many hours from now
+    - key: get-issue-promises
+      name: Get promises on an issue
+      function: action-issue-promises
+      actionVerb: GET
+      description: |
+        Returns every promise found in the comments of one Jira issue, with its status (open, due-soon, overdue,
+        waiting, kept, dismissed), the exact words used, who made it and when it is due.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The issue key, for example SUP-12. Defaults to the issue the user is looking at.
+    - key: mark-promise-kept
+      name: Mark a promise kept
+      function: action-mark-kept
+      actionVerb: UPDATE
+      description: |
+        Marks one promise as kept. Use only when the user says the promised thing has been done.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue key, for example SUP-12
+        promiseId:
+          title: Promise id
+          type: string
+          required: true
+          description: The id returned by get-issue-promises or list-open-promises
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Short note on how it was kept
+    - key: scan-issue-comments
+      name: Scan issue comments
+      function: action-scan-issue
+      actionVerb: TRIGGER
+      description: |
+        Reads all existing comments on one issue to find promises made before Kept was installed.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue key, for example SUP-12
+  rovo:mcp:
+    - key: kept-mcp
+      name: Kept promises
+      tools:
+        - list-open-promises
+        - get-issue-promises
+        - mark-promise-kept
+  llm:
+    - key: kept-llm
+      model:
+        - claude
+  function:
+    - key: on-comment
+      handler: index.onComment
+    - key: sweep
+      handler: index.sweep
+    - key: resolver
+      handler: index.resolverHandler
+    - key: action-list-open
+      handler: index.actionListOpen
+    - key: action-issue-promises
+      handler: index.actionIssuePromises
+    - key: action-mark-kept
+      handler: index.actionMarkKept
+    - key: action-scan-issue
+      handler: index.actionScanIssue
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: board
+    path: src/frontend/board.jsx
+  - key: icons
+    path: static/icons
+  - key: agent-prompt
+    path: static/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
