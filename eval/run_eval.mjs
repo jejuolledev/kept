@@ -115,7 +115,10 @@ async function main() {
   fs.mkdirSync(path.join(here, 'out'), { recursive: true });
   fs.writeFileSync(path.join(here, 'out', `result_${split}${baselineOnly ? '_baseline' : ''}.json`), JSON.stringify(out, null, 2));
   if (!baselineOnly) fs.writeFileSync(path.join(here, 'out', `answers_${split}.jsonl`), raw.map((r) => JSON.stringify(r)).join('\n'));
-  console.log(JSON.stringify(out, null, 2));
+  const line = (name, r) => `${name}: comments right ${r.itemLevel.tp + r.itemLevel.tn}/${r.items}, promises found ${r.promiseLevel.matched}/${r.promiseLevel.gold} (+${r.promiseLevel.predicted - r.promiseLevel.matched} extra), due dates right ${r.dueDate.correctAmongMatched}/${r.promiseLevel.gold}`;
+  console.log(line('rules baseline', out.baseline));
+  if (out.kept) console.log(line(`kept (${MODEL})`, out.kept));
+  console.log(`full result: eval/out/result_${split}${baselineOnly ? '_baseline' : ''}.json (missIds lists the items that were not fully right)`);
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });
