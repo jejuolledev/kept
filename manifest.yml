@@ -101,13 +101,20 @@ modules:
       function: action-scan-issue
       actionVerb: TRIGGER
       description: |
-        Reads all existing comments on one issue to find promises made before Kept was installed.
+        Starts reading all existing comments on one issue in the background to find promises made before
+        Kept was installed. Promises whose deadline already passed are listed without reminders.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
           description: The issue key, for example SUP-12
+  consumer:
+    - key: kept-scan-consumer
+      queue: kept-scan
+      resolver:
+        function: scan-worker
+        method: scan
   rovo:mcp:
     - key: kept-mcp
       name: Kept promises
@@ -134,6 +141,9 @@ modules:
       handler: index.actionMarkKept
     - key: action-scan-issue
       handler: index.actionScanIssue
+    - key: scan-worker
+      handler: index.scanWorker
+      timeoutSeconds: 600
 resources:
   - key: panel
     path: src/frontend/panel.jsx

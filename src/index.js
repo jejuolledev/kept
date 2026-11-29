@@ -1,5 +1,6 @@
 // Forge entry points: comment trigger, hourly sweep, UI resolver, Rovo actions.
 import Resolver from '@forge/resolver';
+import { Queue } from '@forge/events';
 import { jira } from './forge/jira.js';
 import { store } from './forge/store.js';
 import { forgeChat } from './forge/llm.js';
@@ -10,13 +11,22 @@ const deps = { jira, store, llm: forgeChat };
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
 
+// Reading old comments can take minutes, longer than a UI or Rovo call may run,
+// so it goes to a queue and a consumer with a long timeout does the work.
+const scanQueue = new Queue({ key: 'kept-scan' });
+
+async function queueScan(issueKey) {
+  await scanQueue.push({ body: { issueKey } });
+  return { ok: true, queued: true, issueKey };
+}
+
 // ---- Trigger: avi:jira:commented:issue
 export async function onComment(event) {
   const issueKey = event?.issue?.key;
   const commentId = event?.comment?.id;
   if (!issueKey || !commentId) return;
   try {
-    const r = await processComment({ issueKey, commentId }, deps);
+    const r = await processComment({ issueKey, commentId }, { ...deps });
     console.log(JSON.stringify({ at: 'onComment', ...r }));
   } catch (e) {
     console.error(`onComment ${issueKey}/${commentId}: ${e.message}`);
@@ -50,7 +60,7 @@ resolver.define('rescanIssue', async ({ context }) => {
   if (!issueKey) return { ok: false };
   const allowed = await jira.visibleToUser([issueKey]);
   if (!allowed.has(issueKey)) return { ok: false };
-  return { ok: true, ...(await scanIssue(issueKey, deps)) };
+  return queueScan(issueKey);
 });
 
 resolver.define('getBoard', async ({ payload, context }) => {
@@ -95,5 +105,16 @@ export async function actionScanIssue(payload) {
   if (!issueKey) return { error: 'Give an issue key like SUP-12.' };
   const allowed = await jira.visibleToUser([issueKey]);
   if (!allowed.has(issueKey)) return { error: `You cannot open ${issueKey}.` };
-  return scanIssue(issueKey, deps);
+  await queueScan(issueKey);
+  return { queued: true, issueKey, message: `Kept is reading the comments on ${issueKey} in the background. Ask again in a minute.` };
 }
+
+// ---- Queue consumer: backfill one issue
+const worker = new Resolver();
+worker.define('scan', async ({ payload }) => {
+  const issueKey = payload?.issueKey;
+  if (!ISSUE_KEY.test(issueKey || '')) return;
+  const r = await scanIssue(issueKey, { ...deps });
+  console.log(JSON.stringify({ at: 'scan', ...r }));
+});
+export const scanWorker = worker.getDefinitions();

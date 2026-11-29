@@ -37,17 +37,17 @@ export const jira = {
     return json(res, 'read user');
   },
   // Returns the subset of issue keys the current user is allowed to browse.
+  // bulkfetch reports missing or forbidden keys one by one instead of failing the batch.
   async visibleToUser(issueKeys) {
     const keys = [...new Set(issueKeys)].filter((k) => /^[A-Z][A-Z0-9_]+-\d+$/.test(k));
-    if (!keys.length) return new Set();
     const visible = new Set();
-    for (let i = 0; i < keys.length; i += 50) {
-      const chunk = keys.slice(i, i + 50);
+    for (let i = 0; i < keys.length; i += 100) {
+      const chunk = keys.slice(i, i + 100);
       // eslint-disable-next-line no-await-in-loop
-      const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+      const res = await api.asUser().requestJira(route`/rest/api/3/issue/bulkfetch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ jql: `key in (${chunk.join(',')})`, fields: ['summary'], maxResults: 50 }),
+        body: JSON.stringify({ issueIdsOrKeys: chunk, fields: ['summary'] }),
       });
       if (!res.ok) continue;
       // eslint-disable-next-line no-await-in-loop

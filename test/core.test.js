@@ -123,3 +123,23 @@ test('roleOf tells agents from customers', () => {
   assert.equal(roleOf({ author: { accountId: 'bot', accountType: 'app' } }, issue), 'app');
   assert.equal(fixOffset('2026-03-12T16:40:00.000+0000'), '2026-03-12T16:40:00.000+00:00');
 });
+
+test('a deadline earlier than the comment moves to the end of that day, never starts late', () => {
+  // 19:00 in Seoul, "today" -> 17:00 would already be past.
+  const text = "I'll send it today.";
+  const createdIso = '2026-03-10T10:00:00.000Z'; // 19:00 KST
+  const { promises } = validatePromises({ promises: [{ quote: "I'll send it today", what: 'Send it', due_date: '2026-03-10' }] }, { text, createdIso, tz: 'Asia/Seoul' });
+  assert.equal(promises[0].dueAt, '2026-03-10T14:59:00.000Z'); // 23:59 KST
+  // 23:30 local: end of day is too close, so 2 hours from now.
+  const late = validatePromises({ promises: [{ quote: "I'll send it today", what: 'Send it', due_date: '2026-03-10' }] }, { text, createdIso: '2026-03-10T14:30:00.000Z', tz: 'Asia/Seoul' });
+  assert.equal(late.promises[0].dueAt, '2026-03-10T16:30:00.000Z');
+});
+
+test('late notes are skipped more than a day after the deadline', () => {
+  const now = new Date('2026-03-20T12:00:00Z');
+  const ps = [
+    { id: 'old', dueAt: '2026-03-10T10:00:00Z', state: 'open' },
+    { id: 'new', dueAt: '2026-03-20T10:00:00Z', state: 'open' },
+  ];
+  assert.deepEqual(sweepActions(ps, now).map((a) => a.promise.id), ['new']);
+});

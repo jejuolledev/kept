@@ -87,3 +87,25 @@ test('board hides issues the viewer cannot open and filters mine', async () => {
   const ok = await setState({ issueKey: 'SUP-1', id: 'a', state: 'kept', accountId: 'me' }, f.deps);
   assert.equal(ok.promise.status, 'kept');
 });
+
+test('backfill records past deadlines without reminders; restricted comments are never read', async () => {
+  const comments = [
+    { id: '30', author: { accountId: 'ag', accountType: 'atlassian' }, body: para("I'll send the report tomorrow."), created: '2026-01-05T15:00:00.000+0000', jsdPublic: true },
+    { id: '31', author: { accountId: 'ag', accountType: 'atlassian' }, body: para("I'll share the salary file tomorrow."), created: '2026-03-10T15:00:00.000+0000', jsdPublic: false, visibility: { type: 'role', value: 'Administrators' } },
+  ];
+  const f = fakes({ comments, llmAnswers: ['{"promises":[{"quote":"I\'ll send the report tomorrow","what":"Send report","due_date":"2026-01-06"}]}'] });
+  const r = await scanIssue('SUP-1', f.deps);
+  assert.equal(r.created, 1);
+  assert.equal(f.calls.length, 1, 'restricted comment must not reach the model');
+  const p = f.db.get('SUP-1:30-0');
+  assert.equal(p.backfilled, true);
+  const s = await sweep(f.deps);
+  assert.equal(s.sent, 0);
+});
+
+test('no reminder notes on plain Jira issues (internal notes need JSM)', async () => {
+  const f = fakes({ comments: [], llmAnswers: [] });
+  await f.deps.store.save({ id: 'x', issueKey: 'SUP-1', authorId: 'ag', quote: 'q', dueAt: '2026-03-10T17:00:00Z', state: 'open', jsm: false });
+  const s = await sweep(f.deps);
+  assert.equal(s.sent, 0);
+});

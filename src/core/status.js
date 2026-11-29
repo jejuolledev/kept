@@ -1,6 +1,7 @@
 // Promise states and what the hourly sweep should do. Pure functions.
 
 export const SOON_MS = 2 * 60 * 60 * 1000;
+export const LATE_NOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export function statusOf(p, now = new Date()) {
   if (p.state === 'kept') return 'kept';
@@ -18,7 +19,8 @@ export function sweepActions(promises, now = new Date()) {
   for (const p of promises) {
     const s = statusOf(p, now);
     if (s === 'due-soon' && !p.warnedSoonAt) actions.push({ type: 'heads-up', promise: p });
-    if (s === 'overdue' && !p.warnedLateAt) actions.push({ type: 'overdue', promise: p });
+    // A late note more than a day after the deadline is noise, so it is skipped.
+    if (s === 'overdue' && !p.warnedLateAt && now.getTime() - Date.parse(p.dueAt) < LATE_NOTE_WINDOW_MS) actions.push({ type: 'overdue', promise: p });
   }
   return actions;
 }

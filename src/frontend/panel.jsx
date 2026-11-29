@@ -66,7 +66,6 @@ function App() {
   const load = async () => {
     try {
       setData(await invoke('getIssuePromises'));
-      setError(null);
     } catch (e) {
       setError('Kept could not load the promises on this ticket. Reload the page to try again.');
     }
@@ -75,6 +74,7 @@ function App() {
 
   const onSet = async (p, state) => {
     setBusy(true);
+    setError(null);
     const r = await invoke('setState', { issueKey: p.issueKey, id: p.id, state });
     if (!r?.ok) setError(r?.error || 'That change was not saved.');
     await load();
@@ -85,7 +85,7 @@ function App() {
     setBusy(true);
     setNote(null);
     const r = await invoke('rescanIssue');
-    setNote(r?.ok ? `Read ${r.comments} comments: ${r.created} new promises, ${r.kept} marked kept.` : 'Kept could not read the comments on this ticket.');
+    setNote(r?.ok ? 'Kept is reading the existing comments in the background. Reload this panel in a minute to see what it found.' : 'Kept could not start reading the comments on this ticket.');
     await load();
     setBusy(false);
   };

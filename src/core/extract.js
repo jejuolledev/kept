@@ -103,7 +103,15 @@ export function validatePromises(parsed, { text, createdIso, tz }) {
     const key = `${norm(quote)}|${norm(what)}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const dueAt = dueDate ? zonedToUtc(dueDate, dueTime || DEFAULT_DUE_TIME, tz).toISOString() : null;
+    let dueAt = dueDate ? zonedToUtc(dueDate, dueTime || DEFAULT_DUE_TIME, tz).getTime() : null;
+    const created = Date.parse(createdIso);
+    // "today" written after 17:00, or "by Thursday" written on Thursday evening:
+    // never start a promise already late. Use the end of that day, or 2 hours.
+    if (dueAt !== null && dueAt <= created) {
+      dueTime = null;
+      dueAt = Math.max(zonedToUtc(dueDate, '23:59', tz).getTime(), created + 2 * 3600000);
+    }
+    dueAt = dueAt === null ? null : new Date(dueAt).toISOString();
     promises.push({
       quote,
       what,

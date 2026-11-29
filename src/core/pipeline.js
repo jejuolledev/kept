@@ -21,10 +21,29 @@ export function roleOf(comment, issue) {
   return 'agent';
 }
 
-export async function processComment({ issueKey, commentId }, deps) {
+// Per-run cache so a backfill of many comments reads the issue and each user once.
+function cached(deps) {
+  if (deps.cache) return deps.cache;
+  const issues = new Map(); const users = new Map();
+  deps.cache = {
+    issue: (k) => { if (!issues.has(k)) issues.set(k, deps.jira.getIssueBasics(k)); return issues.get(k); },
+    user: (id) => { if (!users.has(id)) users.set(id, deps.jira.getUser(id).catch(() => null)); return users.get(id); },
+  };
+  return deps.cache;
+}
+
+// options.comment: the comment object when the caller already has it (backfill).
+// options.historical: true for backfill; old deadlines are recorded without reminders.
+export async function processComment({ issueKey, commentId }, deps, options = {}) {
   const { jira, store, llm, now = () => new Date() } = deps;
   if (await store.wasScanned(issueKey, commentId)) return { skipped: 'already scanned' };
-  const [comment, issue] = await Promise.all([jira.getComment(issueKey, commentId), jira.getIssueBasics(issueKey)]);
+  const c = cached(deps);
+  const [comment, issue] = await Promise.all([options.comment || jira.getComment(issueKey, commentId), c.issue(issueKey)]);
+  // Comments restricted to a role or group are never read or shown.
+  if (comment?.visibility) {
+    await store.markScanned(issueKey, commentId);
+    return { issueKey, commentId, kept: [], created: [], skipped: 'restricted comment' };
+  }
   const role = roleOf(comment, issue);
   const text = adfToText(comment.body);
   const author = comment.author || {};
@@ -34,12 +53,13 @@ export async function processComment({ issueKey, commentId }, deps) {
     return { ...result, skipped: role === 'agent' ? 'too short' : `author is ${role}` };
   }
   let tz = 'UTC';
-  try {
-    const user = await jira.getUser(author.accountId);
-    if (isValidTimeZone(user?.timeZone)) tz = user.timeZone;
-  } catch { /* keep UTC */ }
+  const user = await c.user(author.accountId);
+  if (isValidTimeZone(user?.timeZone)) tz = user.timeZone;
   const createdIso = new Date(fixOffset(comment.created)).toISOString();
   const visibility = comment.jsdPublic === false ? 'internal' : 'public';
+  // jsdPublic only exists on Jira Service Management comments; reminders are
+  // internal notes, which only JSM supports.
+  const jsm = comment.jsdPublic !== undefined;
 
   // 1. Does this comment deliver something the same person promised earlier?
   const existing = await store.listIssue(issueKey);
@@ -58,7 +78,9 @@ export async function processComment({ issueKey, commentId }, deps) {
   // 2. New promises in this comment.
   const { text: raw } = await llm(buildExtractMessages({ text, createdIso, tz, authorRole: 'agent', visibility }), { maxTokens: 600 });
   const { promises, rejected } = validatePromises(parseJsonLoose(raw), { text, createdIso, tz });
+  const nowIso = now().toISOString();
   for (let i = 0; i < promises.length; i += 1) {
+    const past = options.historical && promises[i].dueAt && Date.parse(promises[i].dueAt) < now().getTime();
     const p = {
       id: `${commentId}-${i}`,
       issueKey,
@@ -70,6 +92,9 @@ export async function processComment({ issueKey, commentId }, deps) {
       ...promises[i],
       state: 'open',
       createdAt: createdIso,
+      jsm,
+      // Found by a backfill after its deadline: listed, but no reminders.
+      ...(past ? { backfilled: true, warnedSoonAt: nowIso, warnedLateAt: nowIso } : {}),
     };
     // eslint-disable-next-line no-await-in-loop
     await store.save(p);
@@ -86,7 +111,7 @@ export async function scanIssue(issueKey, deps) {
   for (const c of comments) {
     // Oldest first, so a later "here it is" can close an earlier promise.
     // eslint-disable-next-line no-await-in-loop
-    const r = await processComment({ issueKey, commentId: c.id }, deps);
+    const r = await processComment({ issueKey, commentId: c.id }, deps, { comment: c, historical: true });
     out.created += r.created?.length || 0;
     out.kept += r.kept?.length || 0;
   }
@@ -96,7 +121,7 @@ export async function scanIssue(issueKey, deps) {
 export async function sweep(deps) {
   const { jira, store, now = () => new Date() } = deps;
   const all = await store.listAll();
-  const actions = sweepActions(all, now());
+  const actions = sweepActions(all.filter((p) => p.jsm !== false), now());
   let sent = 0;
   for (const a of actions) {
     const p = a.promise;
