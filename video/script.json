@@ -1,24 +1,364 @@
 [
- {"say": "A support agent writes: I'll send the corrected invoice by Thursday. If nobody tracks that sentence, the customer has to come back and ask.",
-  "parts": [{"kind":"shot","shot":"b2","from":[0,176,3200,1600],"to":[620,1010,1680,840],"weight":1}]},
- {"say": "The SLA clock on this ticket is fine, because an SLA only measures whether someone replied. What the reply promised sits in free text that nothing in Jira reads.",
-  "parts": [{"kind":"shot","shot":"b2","from":[620,1010,1680,840],"to":[2060,690,1140,570],"weight":1}]},
- {"say": "Kept is a Forge app that reads it. Here is a new ticket with no promises yet.",
-  "parts": [{"kind":"shot","shot":"a1","from":[0,176,3200,1600],"to":[620,620,1680,840],"weight":1}]},
- {"say": "I post a normal reply. Kept reads the comment with Forge LLM, finds two promises, quotes my exact words, and gives each one a deadline in my own time zone.",
-  "parts": [{"kind":"shot","shot":"a2","from":[0,176,3200,1600],"to":[620,860,1680,840],"weight":1}]},
- {"say": "Later I reply that the corrected invoice is attached. Kept checks the new comment against my open promises and marks the invoice promise as kept, with the sentence that shows it. The credit note promise stays open.",
-  "parts": [{"kind":"shot","shot":"a4","from":[620,860,1680,840],"to":[620,960,1680,840],"weight":1}]},
- {"say": "When a deadline is within two hours, Kept leaves one internal note on the ticket that mentions me.",
-  "parts": [{"kind":"shot","shot":"note","from":[0,176,3200,1600],"to":[620,1010,1680,840],"weight":1}]},
- {"say": "My lead opens the Promise board and sees every open promise across the team, the most urgent first, only on tickets they are allowed to open.",
-  "parts": [{"kind":"shot","shot":"a5","from":[0,176,3200,1600],"to":[440,560,2200,1100],"weight":1}]},
- {"say": "In Rovo chat, the Promise Keeper agent answers the same question in plain words.",
-  "parts": [{"kind":"shot","shot":"v_rovo_q","from":[0,176,3200,1600],"to":[1500,330,1700,850],"weight":1}]},
- {"say": "Nothing is late and two promises are due soon, each with the quote, the ticket and the time left. The same actions are also exposed as MCP tools.",
-  "parts": [{"kind":"shot","shot":"v_rovo_a","from":[1500,330,1700,850],"to":[1500,480,1700,850],"weight":1}]},
- {"say": "Before deployment we measured it with a stand-in model on 100 hand-labelled comments it was never tuned on. It found 56 of 57 promises and got 53 due dates exactly right. Keyword rules found 39 and got 25 dates right.",
-  "parts": [{"kind":"card","weight":1,"lines":[["Measured on 100 held-out comments (stand-in model, before deployment)",40,false,[150,162,180]],["Promises found      56 of 57      keyword rules: 39",58,true,[240,244,250]],["Due date exactly right      53 of 57      keyword rules: 25",58,true,[240,244,250]],["Delivered or not      38 of 40 cases, no promise wrongly marked kept",44,false,[120,220,140]]]}]},
- {"say": "Kept. A Forge app for business teams that runs entirely on Atlassian.", "pause": 1.5,
-  "parts": [{"kind":"card","weight":1,"lines":[["Kept",150,true,[240,244,250]],["Promises in comments, kept.",54,false,[150,162,180]],["Apps for Business Teams   ·   Rovo agent: Promise Keeper",40,false,[76,154,255]],["Forge LLM + Forge storage. Runs on Atlassian.",40,false,[120,220,140]]]}]}
+ {
+  "say": "A support agent writes: I'll send the corrected invoice by Thursday. If nobody tracks that sentence, the customer has to come back and ask.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "b2",
+    "from": [
+     0,
+     176,
+     3200,
+     1600
+    ],
+    "to": [
+     620,
+     1010,
+     1680,
+     840
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "The SLA clock on this ticket is fine, because an SLA only measures whether someone replied. What the reply promised sits in free text that nothing in Jira reads.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "b2",
+    "from": [
+     620,
+     1010,
+     1680,
+     840
+    ],
+    "to": [
+     2060,
+     690,
+     1140,
+     570
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "Kept is a Forge app that reads it. Here is a new ticket with no promises yet.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "a1",
+    "from": [
+     0,
+     176,
+     3200,
+     1600
+    ],
+    "to": [
+     620,
+     620,
+     1680,
+     840
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "I post a normal reply. Kept reads the comment with Forge LLM, finds two promises, quotes my exact words, and gives each one a deadline in my own time zone.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "a2",
+    "from": [
+     0,
+     176,
+     3200,
+     1600
+    ],
+    "to": [
+     620,
+     860,
+     1680,
+     840
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "Later I reply that the corrected invoice is attached. Kept checks the new comment against my open promises and marks the invoice promise as kept, with the sentence that shows it. The credit note promise stays open.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "a4",
+    "from": [
+     620,
+     860,
+     1680,
+     840
+    ],
+    "to": [
+     620,
+     960,
+     1680,
+     840
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "When a deadline is within two hours, Kept leaves one internal note on the ticket that mentions me.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "note",
+    "from": [
+     0,
+     176,
+     3200,
+     1600
+    ],
+    "to": [
+     620,
+     1010,
+     1680,
+     840
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "My lead opens the Promise board and sees every open promise across the team, the most urgent first, only on tickets they are allowed to open.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "a5",
+    "from": [
+     0,
+     176,
+     3200,
+     1600
+    ],
+    "to": [
+     440,
+     560,
+     2200,
+     1100
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "Some promises cannot be kept. When I know I will miss one, I tell the Promise Keeper agent in Rovo chat, in one sentence: I can't make the export today, move it to tomorrow 10 a.m. and tell the customer.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "r_draft",
+    "from": [
+     0,
+     380,
+     3160,
+     1580
+    ],
+    "to": [
+     1500,
+     650,
+     1700,
+     850
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "It finds that promise, shows my quote, the current deadline, the new one, and a draft message for the customer. Then it waits for my yes.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "r_draft",
+    "from": [
+     1500,
+     650,
+     1700,
+     850
+    ],
+    "to": [
+     1500,
+     700,
+     1700,
+     850
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "Rovo asks me to confirm both actions. Kept moves the deadline and posts the update on the ticket under my name.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "r_confirm",
+    "from": [
+     1500,
+     600,
+     1700,
+     850
+    ],
+    "to": [
+     1500,
+     640,
+     1700,
+     850
+    ],
+    "weight": 1
+   },
+   {
+    "kind": "shot",
+    "shot": "r_done",
+    "from": [
+     1500,
+     560,
+     1700,
+     850
+    ],
+    "to": [
+     1500,
+     600,
+     1700,
+     850
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "The Promises panel shows the new deadline and where it was moved from, and the reminders start again. The date is worked out by code, not by the model, so when I ask for yesterday, it refuses.",
+  "parts": [
+   {
+    "kind": "shot",
+    "shot": "r_panel",
+    "from": [
+     500,
+     960,
+     1700,
+     850
+    ],
+    "to": [
+     500,
+     560,
+     2700,
+     1350
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ {
+  "say": "Before deployment we measured it with a stand-in model on 100 hand-labelled comments it was never tuned on. It found 56 of 57 promises and got 53 due dates exactly right. Keyword rules found 39 and got 25 dates right.",
+  "parts": [
+   {
+    "kind": "card",
+    "weight": 1,
+    "lines": [
+     [
+      "Measured on 100 held-out comments (stand-in model, before deployment)",
+      40,
+      false,
+      [
+       150,
+       162,
+       180
+      ]
+     ],
+     [
+      "Promises found      56 of 57      keyword rules: 39",
+      58,
+      true,
+      [
+       240,
+       244,
+       250
+      ]
+     ],
+     [
+      "Due date exactly right      53 of 57      keyword rules: 25",
+      58,
+      true,
+      [
+       240,
+       244,
+       250
+      ]
+     ],
+     [
+      "Delivered or not      38 of 40 cases, no promise wrongly marked kept",
+      44,
+      false,
+      [
+       120,
+       220,
+       140
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "say": "Kept. A Forge app for business teams that runs entirely on Atlassian.",
+  "pause": 1.5,
+  "parts": [
+   {
+    "kind": "card",
+    "weight": 1,
+    "lines": [
+     [
+      "Kept",
+      150,
+      true,
+      [
+       240,
+       244,
+       250
+      ]
+     ],
+     [
+      "Promises in comments, kept.",
+      54,
+      false,
+      [
+       150,
+       162,
+       180
+      ]
+     ],
+     [
+      "Apps for Business Teams   ·   Rovo agent: Promise Keeper",
+      40,
+      false,
+      [
+       76,
+       154,
+       255
+      ]
+     ],
+     [
+      "Forge LLM + Forge storage. Runs on Atlassian.",
+      40,
+      false,
+      [
+       120,
+       220,
+       140
+      ]
+     ]
+    ]
+   }
+  ]
+ }
 ]
