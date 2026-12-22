@@ -16,7 +16,30 @@ For support agents and support leads on Jira Service Management. SLAs measure wh
 | Within 2 hours of a deadline (hourly check), and once after it | Posts one internal note that @mentions the agent (Jira Service Management projects only, since only JSM has internal notes). At most one of each per promise, and no late note more than a day after the deadline. |
 | Anyone opens the ticket | The **Promises** issue panel lists every promise, its status, time left, and **Mark kept** / **Not a promise** buttons. |
 | A support lead opens **Apps > Promise board** | All open promises across the team, late ones first, filtered to tickets the viewer is allowed to see. |
-| Someone asks Rovo | The **Promise Keeper** agent answers "What did I promise that is due today?" or "What is late across the team?" using four actions, which are also exposed to outside AI clients through `rovo:mcp`. |
+| Someone asks Rovo | The **Promise Keeper** agent answers "What should I deal with first?" or "What is late across the team?", and handles a promise that is going to be missed (next section). |
+
+## When a promise is going to be missed: one sentence to Rovo
+
+The panel can mark a promise kept. It cannot move a deadline or write to the customer, and doing both by hand means opening the ticket, working out the new date, typing an apology and remembering to fix the tracker. With the agent it is one sentence:
+
+> **I can't make the export for Priya today, move it to tomorrow 10am and tell her.**
+
+1. Promise Keeper looks through your open promises and finds the one this is about (`list-open-promises` returns the quote, the ticket title and the customer's name). If two could match, it asks.
+2. It calls `preview-reschedule`. A fixed parser in the app reads "tomorrow 10am" in the time zone of the person who made the promise and returns the exact new deadline, so the model does no date arithmetic. Nothing is saved yet.
+3. It shows you the original quote, the old and new deadline, and a two or three sentence draft for the customer, and asks before doing anything.
+4. When you say yes, `reschedule-promise` moves the deadline, records the old one with who moved it and why, and re-arms the two reminders. `post-customer-update` posts the approved text on the ticket as you (a public comment on Jira Service Management).
+
+The panel and the board then show a small line under the promise: "Rescheduled from Dec 22, 21:35 by Sam Park".
+
+What the code guarantees, whatever the model does:
+
+- The new deadline comes from a fixed parser (`src/core/reschedule.js`): ISO dates, today/tomorrow, weekdays, "Dec 23", clock times, "in 3 hours". It must be in the future and within 120 days. Anything it cannot read is refused with the current local time and the format to use.
+- Both write actions check, as the calling user, that the user can open the issue. Kept and "not a promise" items cannot be moved.
+- The update is posted with the user's own Jira identity (`asUser`). If the call arrives without a user behind it (HTTP 401), the app posts it and adds "Sent by <name> via Kept". If Jira refuses the user (403), nothing is posted.
+- The comment trigger would normally read that update and find "I'll send it tomorrow at 10" as a second promise. Kept marks the comment it just posted as already read, and also matches the text and author for 15 minutes in case the trigger arrives first. An update that is not about a tracked promise is read like any other comment.
+- The agent's instructions say never to send text the user has not approved, but that part is a prompt and not code. Rovo decides when to call an action.
+
+`rovo:mcp` exposes five of the seven actions to outside AI clients: the three it had (list, get, mark kept) plus `preview-reschedule` and `reschedule-promise`, which only change Kept's own records and can be undone by moving the deadline again. `post-customer-update` is left out on purpose: it writes to a customer, and an outside client gives us no way to make sure a person read the text first.
 
 ## Accuracy on held-out comments
 
@@ -38,7 +61,7 @@ Run it yourself (Node 22 or later):
 
 ```bash
 npm install            # npm audit warnings come from the Forge CLI dev dependency
-npm test               # 21 unit tests, no network
+npm test               # 32 unit tests, no network
 npm run check          # Atlassian's manifest validator + Forge linters, no login needed
 npm run eval:baseline  # rules baseline on the held-out set, no network
 OPENAI_API_KEY=... npm run eval         # stand-in model, about $0.04 (any OpenAI API key)
@@ -62,7 +85,8 @@ A rules baseline that looks for "I'll / we will" and a few date words is in `eva
 3. On any ticket, add a comment as yourself (any licensed user counts as an agent, even the reporter; only portal customers are skipped), for example: `Thanks Dana, I'll send the corrected invoice by Thursday and confirm the credit note number tomorrow.` Open the **Promises** panel on that ticket (issue view, apps button) and reload it after a moment: it shows two promises with deadlines. The trigger runs after Jira saves the comment.
 4. Add a second comment: `Attached is the corrected invoice.` The first promise turns **Kept**.
 5. Open **Apps > Promise board**, or ask Rovo Chat "@Promise Keeper what is late across the team?"
-6. Tickets with older comments: click **Read existing comments** in the panel. Kept reads them in the background (a Forge queue) and lists what it finds; promises whose deadline already passed are shown without sending reminders.
+6. In Rovo Chat with Promise Keeper: `I can't send the corrected invoice by Thursday, move it to Friday 3pm and tell the customer.` It shows the quote, the new deadline and a draft, and waits for your yes. Afterwards the panel shows "Rescheduled from ..." and the ticket has your update.
+7. Tickets with older comments: click **Read existing comments** in the panel. Kept reads them in the background (a Forge queue) and lists what it finds; promises whose deadline already passed are shown without sending reminders.
 
 No configuration, API keys, or outside services are needed. Rovo must be enabled on the site for the Promise Keeper agent; the panel, board and reminders work without it.
 
@@ -89,13 +113,14 @@ comment created ─► trigger (avi:jira:commented:issue)
 hourly scheduled trigger ─► due within 2h / late ─► one internal note each (@agent)
 jira:issuePanel + jira:globalPage (UI Kit) ─► resolver ─► only tickets the viewer can open (bulk fetch as user)
 "Read existing comments" / scan action ─► Forge queue ─► consumer (10 min timeout) ─► same pipeline, no reminders for past deadlines
-rovo:agent "Promise Keeper" ─► 4 actions ─► same actions as rovo:mcp tools
+rovo:agent "Promise Keeper" ─► 7 actions (4 read or queue, mark kept, move a deadline, post a customer update)
+rovo:mcp ─► 5 of them (not the customer update)
 ```
 
-- `src/core/` plain functions (dates, extraction prompt and checks, fulfilment, status, pipeline) with unit tests in `test/`.
+- `src/core/` plain functions (dates, extraction prompt and checks, fulfilment, status, rescheduling, pipeline) with unit tests in `test/`.
 - `src/forge/` the only code that touches Forge APIs: Jira REST, KVS, Forge LLM.
 - `src/frontend/` UI Kit panel and board.
-- `manifest.yml` trigger, scheduled trigger, issue panel, global page, `rovo:agent`, 4 `action` modules, `rovo:mcp`, `llm`, and a queue `consumer` for backfills.
+- `manifest.yml` trigger, scheduled trigger, issue panel, global page, `rovo:agent`, 7 `action` modules, `rovo:mcp`, `llm`, and a queue `consumer` for backfills.
 - `scripts/validate-manifest.cjs` and `scripts/forge-lint-offline.cjs` run Atlassian's own manifest validator and Forge linters without logging in. Both pass with 0 errors.
 
 **Runs on Atlassian:** no `external` fetch permissions, no remotes. Storage is Forge KVS and the model is Forge LLM.
@@ -108,6 +133,8 @@ rovo:agent "Promise Keeper" ─► 4 actions ─► same actions as rovo:mcp too
 - Forge LLM bills the app developer per call. Kept makes at most two short calls per agent comment and none for customer comments.
 - Due times default to 17:00 in the agent's time zone when only a day is given. A deadline that would already be past when the comment is written ("today" at 7 pm) moves to the end of that day, or 2 hours later if that is sooner than 2 hours away.
 - The stand-in model ran at temperature 0; the Forge LLM model used here (`claude-haiku-5-5`) does not accept a temperature setting.
+- The reschedule and customer-update actions were added on the last day. They are covered by unit tests with fakes and deployed to both environments.
+- The deadline parser is small on purpose. "End of next week" or "after the holidays" is refused and the agent asks for a date.
 - Edited comments are not re-read yet; only new comments are.
 - Promises without any time ("I'll update you shortly") are tracked as open without a reminder.
 - `rovo:mcp` is in Preview; apps that use it must add `app.rovo` metadata for deployments after 2027-01-05.

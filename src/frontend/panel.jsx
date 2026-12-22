@@ -3,7 +3,7 @@ import ForgeReconciler, {
   Box, Button, ButtonGroup, EmptyState, Inline, Lozenge, SectionMessage, Spinner, Stack, Text, Strong, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { LABEL, APPEARANCE, dueNow, dueWhen, summaryLine } from './labels.js';
+import { LABEL, APPEARANCE, dueNow, dueWhen, movedFrom, summaryLine } from './labels.js';
 
 const quoteStyle = xcss({
   borderLeftWidth: 'border.width.outline',
@@ -41,6 +41,7 @@ function PromiseRow({ p, busy, onSet }) {
         <Text size="small" color="color.text.subtle">
           {dueWhen(p) ? `${dueWhen(p)}. ` : ''}{p.owner}{p.visibility === 'internal' ? ' in an internal note' : ' to the customer'}: {p.what}
         </Text>
+        {movedFrom(p) ? <Text size="small" color="color.text.subtlest">{movedFrom(p)}</Text> : null}
         {p.keptEvidence ? <Text size="small" color="color.text.success">Kept: “{p.keptEvidence}”</Text> : null}
         <ButtonGroup>
           {closed ? (

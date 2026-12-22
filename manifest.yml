@@ -34,14 +34,17 @@ modules:
       icon: resource:icons;kept.svg
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
-        - What did I promise customers that is due today?
+        - What should I deal with first?
+        - I can't make a promise today. Move it to tomorrow 10am and tell the customer
         - Which team promises are late right now?
-        - What was promised on this ticket?
         - Mark the promise on this ticket as kept
       actions:
         - list-open-promises
         - get-issue-promises
         - mark-promise-kept
+        - preview-reschedule
+        - reschedule-promise
+        - post-customer-update
         - scan-issue-comments
   action:
     - key: list-open-promises
@@ -98,6 +101,82 @@ modules:
           type: string
           required: false
           description: Short note on how it was kept
+    - key: preview-reschedule
+      name: Preview a new deadline
+      function: action-preview-move
+      actionVerb: GET
+      description: |
+        Works out a new deadline for one promise without changing anything. Kept reads newDue in the promise owner's time zone and returns the exact new date, the current deadline,
+        the quote and the customer's name. Call it before reschedule-promise.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue key, for example SUP-12
+        promiseId:
+          title: Promise id
+          type: string
+          required: true
+          description: The id returned by get-issue-promises or list-open-promises
+        newDue:
+          title: New deadline
+          type: string
+          required: true
+          description: The new deadline in the user's own words, copied as they said it, for example
+            "tomorrow 10am", "Friday", "in 3 hours", or "2026-12-23 10:00". Do not convert it yourself.
+    - key: reschedule-promise
+      name: Move a promise deadline
+      function: action-reschedule
+      actionVerb: UPDATE
+      description: |
+        Moves the deadline of one promise that cannot be kept on time, records the old deadline, who moved
+        it and why, and re-arms the reminders. Use only after the user has seen the new deadline from
+        preview-reschedule and agreed.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue key, for example SUP-12
+        promiseId:
+          title: Promise id
+          type: string
+          required: true
+          description: The id returned by get-issue-promises or list-open-promises
+        newDue:
+          title: New deadline
+          type: string
+          required: true
+          description: The same newDue text that was sent to preview-reschedule
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why it slipped, in the user's words, if they gave a reason
+    - key: post-customer-update
+      name: Post an update to the customer
+      function: action-post-update
+      actionVerb: CREATE
+      description: |
+        Posts a reply on the issue that the customer can see, in the user's name. Use only after the user has
+        read the exact message and said to send it. Never send text the user has not approved.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The issue key, for example SUP-12
+        message:
+          title: Message
+          type: string
+          required: true
+          description: The exact text the user approved, at most 2000 characters
+        promiseId:
+          title: Promise id
+          type: string
+          required: false
+          description: The promise this update is about, when it is about one Kept already tracks
     - key: scan-issue-comments
       name: Scan issue comments
       function: action-scan-issue
@@ -124,6 +203,8 @@ modules:
         - list-open-promises
         - get-issue-promises
         - mark-promise-kept
+        - preview-reschedule
+        - reschedule-promise
   llm:
     - key: kept-llm
       model:
@@ -141,6 +222,12 @@ modules:
       handler: index.actionIssuePromises
     - key: action-mark-kept
       handler: index.actionMarkKept
+    - key: action-preview-move
+      handler: index.actionPreviewReschedule
+    - key: action-reschedule
+      handler: index.actionReschedule
+    - key: action-post-update
+      handler: index.actionPostUpdate
     - key: action-scan-issue
       handler: index.actionScanIssue
     - key: scan-worker

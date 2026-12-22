@@ -3,7 +3,7 @@ import ForgeReconciler, {
   Box, DynamicTable, EmptyState, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { LABEL, APPEARANCE, dueNow, dueWhen } from './labels.js';
+import { LABEL, APPEARANCE, dueNow, dueWhen, movedFrom } from './labels.js';
 
 const page = xcss({ paddingBlock: 'space.300', paddingInline: 'space.400', maxWidth: '1200px' });
 
@@ -39,6 +39,7 @@ function rows(list) {
           <Stack space="space.050">
             <Text weight="semibold" color={p.status === 'overdue' ? 'color.text.danger' : 'color.text'}>{dueNow(p)}</Text>
             {dueWhen(p) ? <Text size="small" color="color.text.subtle">{dueWhen(p)}</Text> : null}
+            {movedFrom(p) ? <Text size="small" color="color.text.subtlest">{movedFrom(p)}</Text> : null}
           </Stack>
         ),
       },

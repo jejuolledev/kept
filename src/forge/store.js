@@ -26,4 +26,7 @@ export const store = {
   async listAll() { return queryPrefix('p:'); },
   async wasScanned(issueKey, commentId) { return Boolean(await kvs.get(scanKey(issueKey, commentId))); },
   async markScanned(issueKey, commentId) { await kvs.set(scanKey(issueKey, commentId), Date.now()); },
+  // The last customer update sent through Kept on an issue: { text, by, at }.
+  async setOwnUpdate(issueKey, value) { await kvs.set(`u:${issueKey}`, value); },
+  async getOwnUpdate(issueKey) { return (await kvs.get(`u:${issueKey}`)) || null; },
 };

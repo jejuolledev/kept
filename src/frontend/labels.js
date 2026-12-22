@@ -41,3 +41,14 @@ export function summaryLine(list) {
   if (soon) parts.push(`${soon} due within 2 hours`);
   return parts.join(', ');
 }
+
+// "Rescheduled from Dec 22, 21:35", shown small under a promise whose deadline was moved.
+export function movedFrom(p) {
+  const r = p.rescheduled;
+  if (!r) return null;
+  const from = r.from ? `Rescheduled from ${r.from}` : 'Rescheduled (it had no deadline before)';
+  const who = r.by ? ` by ${r.by}` : '';
+  const times = r.times > 1 ? `, ${r.times} times in all` : '';
+  const why = r.reason ? `: ${r.reason}` : '';
+  return `${from}${who}${times}${why}`;
+}
