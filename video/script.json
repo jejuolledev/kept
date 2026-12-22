@@ -154,7 +154,7 @@
   ]
  },
  {
-  "say": "Some promises cannot be kept. When I know I will miss one, I tell the Promise Keeper agent in Rovo chat, in one sentence: I can't make the export today, move it to tomorrow 10 a.m. and tell the customer.",
+  "say": "When I know I will miss a promise, I tell the Promise Keeper agent in Rovo chat in one sentence: I can't make the export today, move it to tomorrow 10 a.m. and tell the customer.",
   "parts": [
    {
     "kind": "shot",
@@ -237,7 +237,7 @@
   ]
  },
  {
-  "say": "The Promises panel shows the new deadline and where it was moved from, and the reminders start again. The date is worked out by code, not by the model, so when I ask for yesterday, it refuses.",
+  "say": "The Promises panel shows the new deadline and where it was moved from, and the reminders start again. Kept's code works out the date, so when I ask for yesterday, it refuses.",
   "parts": [
    {
     "kind": "shot",
