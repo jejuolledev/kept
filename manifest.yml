@@ -29,7 +29,8 @@ modules:
   rovo:agent:
     - key: promise-keeper
       name: Promise Keeper
-      description: Knows every promise your support agents made in ticket comments, what is due, and what is late.
+      description: Knows every promise your support agents made in ticket comments,
+        what is due, and what is late.
       icon: resource:icons;kept.svg
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
@@ -73,7 +74,8 @@ modules:
           title: Issue key
           type: string
           required: false
-          description: The issue key, for example SUP-12. Defaults to the issue the user is looking at.
+          description: The issue key, for example SUP-12. Defaults to the issue the user
+            is looking at.
     - key: mark-promise-kept
       name: Mark a promise kept
       function: action-mark-kept
@@ -162,4 +164,4 @@ permissions:
 app:
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/f11c242d-b820-4041-9dcd-9e69ada25813

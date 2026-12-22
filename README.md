@@ -4,8 +4,8 @@
 
 For support agents and support leads on Jira Service Management. SLAs measure whether someone replied; they do not see what the reply promised. Kept tracks those promises inside Jira, and no data leaves Atlassian.
 
-![Layout preview of the Promises panel and the Promise board](docs/img/preview_after.png)
-*Layout preview rendered from the same components with sample data. Real Jira screenshots are added after deployment (see "Status" below).*
+![The Promises panel on a Jira Service Management ticket, with one promise open and one marked Kept](docs/img/live_kept.png)
+*Kept on a Forge development site: the agent's two promises, one already marked Kept by a later comment. More screenshots: [panel](docs/img/live_panel.png), [Promise board](docs/img/live_board.png), [Promise Keeper in Rovo chat](docs/img/live_rovo.png).*
 
 ## What it does
 
@@ -22,7 +22,7 @@ For support agents and support leads on Jira Service Management. SLAs measure wh
 
 We wrote 130 support comments by hand with the expected promises and due dates (30 for tuning, 100 held out) plus 40 "did this comment deliver the promise?" cases. The prompt was frozen in commit `4caa915` before the held-out set was run once.
 
-Forge LLM can only be called from inside a deployed app, so these numbers come from sending **the same messages** to a stand-in model (`gpt-4.1-mini`, temperature 0, JSON response mode, which Forge LLM does not have; the app parses loose JSON instead) and running **the same validation code**. They will be re-measured with Forge LLM (Claude) after deployment.
+Forge LLM can only be called from inside a deployed app, so these numbers come from sending **the same messages** to a stand-in model (`gpt-4.1-mini`, temperature 0, JSON response mode, which Forge LLM does not have; the app parses loose JSON instead) and running **the same validation code**. They are not a measurement of the deployed app. What we saw on the deployed app is under "Status and limits".
 
 | Held-out set | Kept (stand-in model) | Rules only (regex baseline) |
 |---|---|---|
@@ -58,7 +58,7 @@ A rules baseline that looks for "I'll / we will" and a few date words is in `eva
 ## Install (judges)
 
 1. Open the installation link from the Devpost submission and install Kept on your Jira site (Jira or Jira Service Management, with Rovo enabled for the agent).
-2. Approve the scopes: read and write Jira work (read comments, add the reminder note), read users (time zone), app storage, and Forge LLM.
+2. Approve the scopes: read and write Jira work (read comments, add the reminder note), read users (time zone) and app storage.
 3. On any ticket, add a comment as yourself (any licensed user counts as an agent, even the reporter; only portal customers are skipped), for example: `Thanks Dana, I'll send the corrected invoice by Thursday and confirm the credit note number tomorrow.` Open the **Promises** panel on that ticket (issue view, apps button) and reload it after a moment: it shows two promises with deadlines. The trigger runs after Jira saves the comment.
 4. Add a second comment: `Attached is the corrected invoice.` The first promise turns **Kept**.
 5. Open **Apps > Promise board**, or ask Rovo Chat "@Promise Keeper what is late across the team?"
@@ -104,7 +104,7 @@ rovo:agent "Promise Keeper" ─► 4 actions ─► same actions as rovo:mcp too
 
 ## Status and limits
 
-- Built and tested locally: unit tests, Atlassian's manifest validator and linters, and the accuracy runs above. It has not been deployed yet, so there are no screenshots from a live Jira site in this README.
+- Deployed to Forge (development and production environments) and installed on a Forge development site, where the screenshots above were taken. On that site we posted nine agent comments by hand with Forge LLM doing the reading: six of seven comments produced the promises we expected (the miss was "I'll send you the export file myself within 90 minutes, and our engineers will ship the fix by next Wednesday", which produced none), and both "here it is" comments marked the right promise Kept. Nine comments is a smoke test and not an accuracy figure.
 - Forge LLM bills the app developer per call. Kept makes at most two short calls per agent comment and none for customer comments.
 - Due times default to 17:00 in the agent's time zone when only a day is given. A deadline that would already be past when the comment is written ("today" at 7 pm) moves to the end of that day, or 2 hours later if that is sooner than 2 hours away.
 - The stand-in model ran at temperature 0; the Forge LLM model used here (`claude-haiku-5-5`) does not accept a temperature setting.

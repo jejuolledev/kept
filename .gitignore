@@ -1,3 +1,5 @@
 node_modules/
 .env
 eval/out/raw_*.jsonl
+video/out/
+video/script_draft.json
